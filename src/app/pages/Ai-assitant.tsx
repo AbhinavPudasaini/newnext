@@ -26,7 +26,6 @@ const AiAssistant = () => {
         "Morning sickness tips",
         "Nutrition advice"
     ];
-    const api_key = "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"
 
 
     const handleSendMessage = async () => {
