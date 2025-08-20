@@ -113,13 +113,6 @@ interface FormState {
     stressLevel?: number;
     stressors?: string[];
 
-    // Support & Communication
-    supportSystem?: string;
-    communicationPref?: string;
-
-    // Goals & Preferences
-    primaryGoals?: string[];
-    learningStyle?: string;
 
     // Allow for additional fields
     [key: string]: string | number | string[] | undefined;
@@ -223,9 +216,7 @@ export default function OnboardingPage({ onComplete }: OnboardingPageProps = {})
                     subtitle: "Localize foods, clinics, and language",
                     fields: [
                         { name: "location", label: "City & country", type: "text", placeholder: "e.g., Kathmandu, Nepal" },
-                        { name: "clinicAccess", label: "Easy access to hospital/clinic?", type: "radio", options: ["Yes", "No"] },
-                        { name: "language", label: "Preferred language", type: "select", options: ["English", "Nepali", "Hindi", "Other"] },
-                    ],
+                       ],
                 },
                 {
                     key: "review",
@@ -264,7 +255,18 @@ export default function OnboardingPage({ onComplete }: OnboardingPageProps = {})
     const handleSubmit = async () => {
         setSaving(true);
         try {
-            await new Promise((resolve) => setTimeout(resolve, 900));
+            const response = await fetch('/api/onboarding', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(form),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to save profile');
+            }
+
             const userName = form.name || 'there';
             alert(`Profile saved! Welcome to your personalized pregnancy journey, ${userName}! ✨`);
             if (onComplete) {
@@ -538,8 +540,6 @@ function Review({ form }: { form: FormState }) {
                 <Row label="Support" value={form.support} />
                 <Row label="Motivation stories" value={form.motivation} />
                 <Row label="Location" value={form.location} />
-                <Row label="Clinic access" value={form.clinicAccess} />
-                <Row label="Language" value={form.language} />
             </div>
         </div>
     );

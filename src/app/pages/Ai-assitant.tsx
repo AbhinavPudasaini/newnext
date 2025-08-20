@@ -2,6 +2,11 @@
 
 import React, { useState } from 'react';
 import { Send, Mic, Heart, Baby, Calendar, FileText, Droplets, Apple, Stethoscope, Upload } from 'lucide-react';
+import remarkGfm from 'remark-gfm';
+import rehypeRaw from 'rehype-raw';
+import rehypeHighlight from 'rehype-highlight';
+import ReactMarkdown from 'react-markdown';
+
 
 const AiAssistant = () => {
     const [messages, setMessages] = useState([
@@ -21,8 +26,10 @@ const AiAssistant = () => {
         "Morning sickness tips",
         "Nutrition advice"
     ];
+    const api_key = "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"
 
-    const handleSendMessage = () => {
+
+    const handleSendMessage = async () => {
         if (inputText.trim()) {
             const newMessage = {
                 id: messages.length + 1,
@@ -32,17 +39,38 @@ const AiAssistant = () => {
             };
             setMessages([...messages, newMessage]);
             setInputText('');
-            
-            // Simulate AI response
-            setTimeout(() => {
-                const aiResponse = {
-                    id: messages.length + 2,
-                    text: "Thank you for sharing that with me. Let me help you with personalized advice based on your pregnancy stage and medical history.",
-                    isAi: true,
-                    timestamp: new Date()
-                };
-                setMessages(prev => [...prev, aiResponse]);
-            }, 1000);
+
+            try {
+    
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${api_key}`, 
+      },
+      body: JSON.stringify({
+  model: "openai/gpt-oss-120b",
+  messages: [
+    {
+      role: "system",
+      content: "You are a Doctor speciality in Gyno and also a mother. Your task is to answer the query of pregnant lady. So talk in a very mother way. Use emojis and friendly tone while talking. Your answer should be short and sweet always. If asked about any kind of emergency help, you will give with appropriate solutions."
+    },
+    { role: "user", content: inputText }
+  ]
+})})
+
+    const data = await res.json();
+    const aiMessage = {
+        id: messages.length + 2, // +2 because user message is +1
+        text: data.choices[0].message.content,
+        isAi: true,
+        timestamp: new Date()
+    };
+
+               setMessages(prev => [...prev, aiMessage]);
+  } catch (err) {
+    console.error(err);
+  }
         }
     };
 
@@ -86,7 +114,13 @@ const AiAssistant = () => {
                                             <span className="text-xs font-medium text-purple-600">AI Assistant</span>
                                         </div>
                                     )}
-                                    <p className="text-sm leading-relaxed">{message.text}</p>
+                                    {/* <p className="text-sm leading-relaxed"> */}
+                                        <ReactMarkdown
+            children={message.text}
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeRaw, rehypeHighlight]}
+          />
+                                   
                                     <p className="text-xs text-gray-500 mt-2">
                                         {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                     </p>

@@ -4,22 +4,92 @@ import React, { useState } from 'react';
 import { Apple, Droplets, Camera, Plus, Trash2, Send, Baby, Heart, Leaf } from 'lucide-react';
 
 const Nutrition = () => {
-    const [hydrationCount, setHydrationCount] = useState(6);
+    const [hydrationCount, setHydrationCount] = useState(0);
     const [foodInput, setFoodInput] = useState('');
     const [aiInput, setAiInput] = useState('');
+    const [messages, setMessages] = useState([]);
+    const [input, setInput] = useState('');
     const [foodLog, setFoodLog] = useState([
-        { id: 1, name: "Greek Yogurt with Berries", calories: 150, protein: 15, iron: 0.2, calcium: 200, image: "/cute.webp" },
-        { id: 2, name: "Spinach Salad", calories: 120, protein: 8, iron: 2.5, calcium: 150, image: "/preg.webp" },
-        { id: 3, name: "Grilled Salmon", calories: 280, protein: 35, iron: 1.2, calcium: 20, image: "/image1.webp" }
+
     ]);
+    // -------------------------------------------
+    const api_key = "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"
+
+  const handleSend = async () => {
+        
+            setFoodInput('');
+       
+    
+
+  const userMessage = { text: input, sender: 'user' };
+//   setMessages(prev => [...prev, userMessage]);
+if (foodInput.trim()) {
+
+  try {
+    
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${api_key}`, // stored in .env
+      },
+      body: JSON.stringify({
+  model: "openai/gpt-oss-120b",
+  messages: [
+    {
+      role: "system",
+      content: "You are an expert diet analyzer.Note that you will give answer based on the assumption and considering the average size of the fruit or vegetable. You will give only the answers of Vitamin B9, Iron, Calcium, Protein, Omega 3 and Vitamin D. Return ONLY valid JSON strictly in this format:\n\n{ \"Vitamin B9\": \"71 mcg\", \"Iron\": \"15 g\", \"Calcium\": \"1.4 g\", \"Protein\": \"2.6 g\", \"Omega 3\": \"11 g\", \"Vitamin D\": \"100 mcg\" }"
+    },
+    { role: "user", content: foodInput }
+  ]
+})})
+
+
+    const data = await res.json();
+    console.log(data.choices[0].message.content)
+    const content = JSON.parse(data.choices[0].message.content);
+    
+    const newFood = {
+                id: Date.now(),
+                name: foodInput,
+                vitaminb9: parseFloat(content["Vitamin B9"]) || 0,
+                protein: parseFloat(content["Protein"]) || 0,
+                iron: parseFloat(content["Iron"]) || 0,
+                calcium: parseFloat(content["Calcium"]) || 0,
+                omega3: parseFloat(content["Omega 3"]) || 0,
+                vitaminD: parseFloat(content["Vitamin D"]) || 0
+            };
+            setFoodLog(prev => [...prev, newFood]);
+            setNutritionData(prev => ({
+                ...prev,
+                vitaminB9: { ...prev.vitaminB9, current: prev.vitaminB9.current + newFood.vitaminb9 },
+                protein: { ...prev.protein, current: prev.protein.current + newFood.protein },
+                iron: { ...prev.iron, current: prev.iron.current + newFood.iron },
+                calcium: { ...prev.calcium, current: prev.calcium.current + newFood.calcium },
+                omega3: { ...prev.omega3, current: prev.omega3.current + newFood.omega3 },
+                vitaminD: { ...prev.vitaminD, current: prev.vitaminD.current + newFood.vitaminD }
+            }));
+    // const aiMessage = { text: data.choices[0].message.content, sender: 'ai' };
+
+    // setMessages(prev => [...prev, aiMessage]);
+  } catch (err) {
+    console.error(err);
+  }
+   }
+};
+
+    // -------------------------------------------
 
     // Daily goals and current intake
-    const nutritionData = {
-        calories: { current: 550, goal: 2200, color: 'pink', unit: 'kcal' },
-        protein: { current: 58, goal: 90, color: 'purple', unit: 'g' },
-        iron: { current: 3.9, goal: 27, color: 'orange', unit: 'mg' },
-        calcium: { current: 370, goal: 1200, color: 'blue', unit: 'mg' }
-    };
+    const [nutritionData, setNutritionData] = useState({
+        vitaminB9: { current: 0, goal: 800, color: 'pink', unit: 'mcg' },
+        protein: { current: 0, goal: 75, color: 'purple', unit: 'g' },
+        iron: { current: 0, goal: 27, color: 'orange', unit: 'g' },
+        calcium: { current: 0, goal: 1000, color: 'blue', unit: 'g' },
+        omega3: { current: 0, goal: 200, color: 'orange', unit: 'mg' },
+        vitaminD: { current: 0, goal: 15, color: 'yellow', unit: 'mcg' }
+        
+    });
 
     const getProgressPercentage = (current: number, goal: number) => {
         return Math.min((current / goal) * 100, 100);
@@ -33,21 +103,7 @@ const Nutrition = () => {
         setFoodLog(prev => prev.filter(food => food.id !== id));
     };
 
-    const addFood = () => {
-        if (foodInput.trim()) {
-            const newFood = {
-                id: Date.now(),
-                name: foodInput,
-                calories: 200,
-                protein: 10,
-                iron: 1.5,
-                calcium: 100,
-                image: "/imag2.webp"
-            };
-            setFoodLog(prev => [...prev, newFood]);
-            setFoodInput('');
-        }
-    };
+    
 
     const aiSuggestions = [
         "Suggest iron-rich lunch",
@@ -91,7 +147,7 @@ const Nutrition = () => {
                         {/* Daily Nutrition Tracker */}
                         <div className="bg-white/70 backdrop-blur-sm rounded-3xl p-6 shadow-sm border border-pink-100">
                             <h2 className="text-2xl font-semibold text-gray-800 mb-6">Daily Nutrition Progress</h2>
-                            <div className="grid md:grid-cols-2 gap-6">
+                            <div className="grid md:grid-cols-3 gap-6">
                                 {Object.entries(nutritionData).map(([key, data]) => (
                                     <div key={key} className="text-center">
                                         <div className="relative w-24 h-24 mx-auto mb-3">
@@ -135,10 +191,10 @@ const Nutrition = () => {
                         <div className="bg-white/70 backdrop-blur-sm rounded-3xl p-6 shadow-sm border border-pink-100">
                             <h2 className="text-2xl font-semibold text-gray-800 mb-4">Add Food</h2>
                             <div className="flex gap-4 mb-4">
-                                <button className="flex items-center gap-2 px-4 py-3 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-2xl transition-colors">
+                                {/* <button className="flex items-center gap-2 px-4 py-3 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-2xl transition-colors">
                                     <Camera className="w-5 h-5" />
                                     <span className="text-sm font-medium">Upload Photo</span>
-                                </button>
+                                </button> */}
                                 <div className="flex-1 flex gap-2">
                                     <input
                                         type="text"
@@ -147,8 +203,9 @@ const Nutrition = () => {
                                         placeholder="What did you eat?"
                                         className="flex-1 px-4 py-3 bg-white/80 border border-pink-200 rounded-2xl outline-none focus:border-pink-400 transition-colors"
                                     />
+                                    
                                     <button
-                                        onClick={addFood}
+                                        onClick={handleSend}
                                         className="px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-2xl font-medium transition-colors"
                                     >
                                         Add to My Day
@@ -169,7 +226,7 @@ const Nutrition = () => {
                                         <div className="flex-1">
                                             <h3 className="font-medium text-gray-800">{food.name}</h3>
                                             <div className="flex gap-4 text-sm text-gray-600 mt-1">
-                                                <span>{food.calories} kcal</span>
+                                                <span>{food.vitaminb9} mcg</span>
                                                 <span>{food.protein}g protein</span>
                                                 <span>{food.iron}mg iron</span>
                                                 <span>{food.calcium}mg calcium</span>

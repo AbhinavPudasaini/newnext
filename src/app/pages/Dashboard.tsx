@@ -111,6 +111,42 @@ const Dashboard = () => {
         setSelectedDate(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), day));
     };
 
+    const [saving, setSaving] = useState(false);
+
+    const handleSave = async () => {
+        setSaving(true);
+        const formattedDate = getFormattedDate(new Date());
+        const todaysTasks = tasks[formattedDate] || [];
+
+        const dataToSave = {
+            dailyMood: mood,
+            energy: energyLevel,
+            discomfort: discomfort,
+            taskRemember: todaysTasks.map(t => t.text),
+        };
+
+        try {
+            const response = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(dataToSave),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to save daily check-in');
+            }
+
+            alert('Daily check-in saved successfully!');
+        } catch (error) {
+            console.error('Error saving check-in:', error);
+            alert('Failed to save. Please try again.');
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const navigationButtons = [
         {
             title: "AI Assistant",
@@ -276,8 +312,8 @@ const Dashboard = () => {
                                 </div>
                             </div>
 
-                            <button className="w-full mt-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-medium transition-colors">
-                                Save Today&apos;s Check-in
+                            <button onClick={handleSave} disabled={saving} className="w-full mt-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-medium transition-colors disabled:opacity-50">
+                                {saving ? 'Saving...' : "Save Today's Check-in"}
                             </button>
                         </div>
 

@@ -1,0 +1,1 @@
+const api_key = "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"
