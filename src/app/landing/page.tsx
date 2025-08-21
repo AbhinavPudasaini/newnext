@@ -1,6 +1,7 @@
 "use client"
 
 import React from 'react';
+import Link from "next/link";
 import Image from "next/image"
 import { Swiper, SwiperSlide } from "swiper/react"
 import { Autoplay, Pagination, Navigation } from "swiper/modules"
@@ -134,7 +135,7 @@ const Landing = () => {
 
                 {/* CTA Button */}
                 <div className="text-center mb-20">
-                    <button style={{ padding: "20px", backgroundColor: "pink", borderRadius: "12px", border: "1px solid black" }}>Let&apos;s start your Journey ➜</button>
+                    <Link href="/onboarding" style={{ padding: "20px", backgroundColor: "pink", borderRadius: "12px", border: "1px solid black" }}>Let&apos;s start your Journey ➜</Link>
                 </div>
 
                 {/* Motivational Quote */}

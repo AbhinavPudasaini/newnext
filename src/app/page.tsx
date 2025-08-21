@@ -1,5 +1,5 @@
-import AppContainer from '../components/AppContainer';
+import Landing from './landing/page';
 
 export default function Home() {
-  return <AppContainer />;
+  return <Landing />;
 }

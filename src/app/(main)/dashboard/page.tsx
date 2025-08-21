@@ -13,10 +13,46 @@ const Dashboard = () => {
     const [tasks, setTasks] = useState<{ [date: string]: { id: number; text: string; completed: boolean }[] }>({});
     const [newTask, setNewTask] = useState('');
 
-    // Due date calculation (example: 84 days from now)
-    // const dueDate = new Date();
-    // dueDate.setDate(dueDate.getDate() + 84);
-    const dueDate = new Date('2025-12-25');
+    const [userProfile, setUserProfile] = useState<any>(null); // Consider defining a proper type for UserProfile
+    const [loadingProfile, setLoadingProfile] = useState(true);
+
+    useEffect(() => {
+        const fetchUserProfile = async () => {
+            setLoadingProfile(true);
+            try {
+                const cookies = document.cookie.split('; ').find(row => row.startsWith('userId='));
+                const userId = cookies ? cookies.split('=')[1] : null;
+
+                if (userId) {
+                    const response = await fetch(`/api/user-profile/${userId}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        setUserProfile(data);
+                    } else {
+                        console.error('Failed to fetch user profile:', response.statusText);
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching user profile:', error);
+            } finally {
+                setLoadingProfile(false);
+            }
+        };
+
+        fetchUserProfile();
+    }, []);
+
+    const [dueDate, setDueDate] = useState(new Date());
+
+    useEffect(() => {
+        if (userProfile && userProfile.days) {
+            const totalPregnancyDays = 270; // 9 months
+            const remainingDays = totalPregnancyDays - userProfile.days;
+            const newDueDate = new Date();
+            newDueDate.setDate(newDueDate.getDate() + remainingDays);
+            setDueDate(newDueDate);
+        }
+    }, [userProfile]);
 
 
     // Current pregnancy phase (Week 24 = Second Trimester)

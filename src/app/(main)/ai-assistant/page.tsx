@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Send, Mic, Heart, Baby, Calendar, FileText, Droplets, Apple, Stethoscope, Upload } from 'lucide-react';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
@@ -26,6 +26,37 @@ const AiAssistant = () => {
         "Morning sickness tips",
         "Nutrition advice"
     ];
+    
+
+    const [userProfile, setUserProfile] = useState<any>(null); // Consider defining a proper type for UserProfile
+    const [loadingProfile, setLoadingProfile] = useState(true);
+
+    useEffect(() => {
+        const fetchUserProfile = async () => {
+            setLoadingProfile(true);
+            try {
+                const cookies = document.cookie.split('; ').find(row => row.startsWith('userId='));
+                const userId = cookies ? cookies.split('=')[1] : null;
+
+                if (userId) {
+                    const response = await fetch(`/api/user-profile/${userId}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        setUserProfile(data);
+                    } else {
+                        console.error('Failed to fetch user profile:', response.statusText);
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching user profile:', error);
+            } finally {
+                setLoadingProfile(false);
+            }
+        };
+
+        fetchUserProfile();
+    }, []);
+
 
 
     const handleSendMessage = async () => {
@@ -40,19 +71,34 @@ const AiAssistant = () => {
             setInputText('');
 
             try {
+    const context = `You are a Doctor speciality in Gyno and also a mother. Your task is to answer the query of pregnant lady. 
+    So talk in a very mother way. Use emojis and friendly tone while talking. Your answer should be short and sweet always. 
+    The current pregnancy day is : ${userProfile.days}.
+    If asked about diet plan, or what to eat, you will answer based on the diet preferences that is :
     
+    Diet type : ${userProfile.dietPreferences},
+    Diet Allergy : ${userProfile.dietAllergy},
+    Total meat taken in a day : ${userProfile.meals}
+    You can also give diet suggestions based on the location : ${userProfile.location}
+
+    If User ask about the medicine or any kind of emergency suggestions, you should tell on the basis of following:
+    complications : ${userProfile.complications},
+    medical condition : ${userProfile.conditions}
+    Currenrt medicines : ${userProfile.medicines}
+
+    `;
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${api_key}`, 
+        "Authorization": `Bearer ${process.env.NEXT_PUBLIC_GROQ_API_KEY}`, 
       },
       body: JSON.stringify({
   model: "openai/gpt-oss-120b",
   messages: [
     {
       role: "system",
-      content: "You are a Doctor speciality in Gyno and also a mother. Your task is to answer the query of pregnant lady. So talk in a very mother way. Use emojis and friendly tone while talking. Your answer should be short and sweet always. If asked about any kind of emergency help, you will give with appropriate solutions."
+      content: context
     },
     { role: "user", content: inputText }
   ]
@@ -115,10 +161,11 @@ const AiAssistant = () => {
                                     )}
                                     {/* <p className="text-sm leading-relaxed"> */}
                                         <ReactMarkdown
-            children={message.text}
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeRaw, rehypeHighlight]}
-          />
+          >
+            {message.text}
+          </ReactMarkdown>
                                    
                                     <p className="text-xs text-gray-500 mt-2">
                                         {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -176,8 +223,8 @@ const AiAssistant = () => {
                                 <Baby className="w-6 h-6 text-pink-500" />
                             </div>
                             <div>
-                                <h3 className="font-semibold text-gray-800">Sarah Johnson</h3>
-                                <p className="text-sm text-gray-600">Week 20 • Due March 15</p>
+                                <h3 className="font-semibold text-gray-800">{userProfile?.fullName || 'Loading...'}</h3>
+                                <p className="text-sm text-gray-600">Week {userProfile?.days} • Due {userProfile?.dueDate || 'N/A'}</p>
                             </div>
                         </div>
                     </div>
@@ -190,22 +237,44 @@ const AiAssistant = () => {
                         </h4>
                         <div className="space-y-2 text-sm">
                             <div>
-                                <span className="text-gray-600">Conditions:</span>
-                                <span className="ml-2 text-gray-800">None</span>
+                                <span className="text-gray-600">Complications:</span>
+                                <span className="ml-2 text-gray-800">{userProfile?.complications || 'None'}</span>
                             </div>
                             <div>
                                 <span className="text-gray-600">Allergies:</span>
-                                <span className="ml-2 text-gray-800">Shellfish</span>
+                                <span className="ml-2 text-gray-800">{userProfile?.dietAllergy || 'None'}</span>
                             </div>
                             <div>
                                 <span className="text-gray-600">Medications:</span>
-                                <span className="ml-2 text-gray-800">Prenatal vitamins</span>
+                                <span className="ml-2 text-gray-800">{userProfile?.medicines || 'None'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Diet Summary */}
+                    <div className="bg-white/80 rounded-2xl p-4 shadow-sm border border-pink-100">
+                        <h4 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                            <Stethoscope className="w-4 h-4 text-purple-500" />
+                            Diet Summary
+                        </h4>
+                        <div className="space-y-2 text-sm">
+                            <div>
+                                <span className="text-gray-600">DIest Type:</span>
+                                <span className="ml-2 text-gray-800">{userProfile?.dietPreferences || 'None'}</span>
+                            </div>
+                            <div>
+                                <span className="text-gray-600">Allergies:</span>
+                                <span className="ml-2 text-gray-800">{userProfile?.dietAllergy || 'None'}</span>
+                            </div>
+                            <div>
+                                <span className="text-gray-600">Total meals a day:</span>
+                                <span className="ml-2 text-gray-800">{userProfile?.meals || 'None'}</span>
                             </div>
                         </div>
                     </div>
 
                     {/* Upcoming Checkups */}
-                    <div className="bg-white/80 rounded-2xl p-4 shadow-sm border border-pink-100">
+                    {/* <div className="bg-white/80 rounded-2xl p-4 shadow-sm border border-pink-100">
                         <h4 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
                             <Calendar className="w-4 h-4 text-blue-500" />
                             Next Appointment
@@ -215,7 +284,7 @@ const AiAssistant = () => {
                             <p className="text-gray-600">Feb 28, 2024 • 2:00 PM</p>
                             <p className="text-gray-600">Routine checkup</p>
                         </div>
-                    </div>
+                    </div> */}
 
                     {/* Daily Goals */}
                     <div className="bg-white/80 rounded-2xl p-4 shadow-sm border border-pink-100">
@@ -226,7 +295,7 @@ const AiAssistant = () => {
                                     <Droplets className="w-4 h-4 text-blue-400" />
                                     <span className="text-sm text-gray-700">Water</span>
                                 </div>
-                                <span className="text-sm text-gray-600">6/8 glasses</span>
+                                <span className="text-sm text-gray-600">8 glasses</span>
                             </div>
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
@@ -239,7 +308,7 @@ const AiAssistant = () => {
                     </div>
 
                     {/* Upload Section */}
-                    <div className="bg-white/80 rounded-2xl p-4 shadow-sm border border-pink-100">
+                    {/* <div className="bg-white/80 rounded-2xl p-4 shadow-sm border border-pink-100">
                         <h4 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
                             <FileText className="w-4 h-4 text-orange-500" />
                             Medical Records
@@ -248,7 +317,7 @@ const AiAssistant = () => {
                             <Upload className="w-4 h-4" />
                             <span className="text-sm">Upload reports</span>
                         </button>
-                    </div>
+                    </div> */}
                 </div>
             </div>
 

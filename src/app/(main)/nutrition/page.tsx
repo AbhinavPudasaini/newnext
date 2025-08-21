@@ -9,10 +9,19 @@ const Nutrition = () => {
     const [aiInput, setAiInput] = useState('');
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
-    const [foodLog, setFoodLog] = useState([
-
-    ]);
+    interface FoodItem {
+        id: number;
+        name: string;
+        vitaminb9: number;
+        protein: number;
+        iron: number;
+        calcium: number;
+        omega3: number;
+        vitaminD: number;
+    }
+    const [foodLog, setFoodLog] = useState<FoodItem[]>([]);
     // -------------------------------------------
+
 
   const handleSend = async () => {
         
@@ -30,7 +39,7 @@ if (foodInput.trim()) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${api_key}`, // stored in .env
+        "Authorization": `Bearer ${process.env.NEXT_PUBLIC_GROQ_API_KEY}`,
       },
       body: JSON.stringify({
   model: "openai/gpt-oss-120b",

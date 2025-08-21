@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
     Baby,
     Calendar,
@@ -82,15 +83,11 @@ const Progress = ({ step, total }: { step: number; total: number }) => {
     );
 };
 
-interface OnboardingPageProps {
-    onComplete?: () => void;
-}
-
 // Define proper types for form data
 interface FormState {
     // Basic Profile
     name?: string;
-    weeks?: number;
+    days?: number;
     firstPregnancy?: string;
     pastComplications?: string;
 
@@ -147,7 +144,7 @@ interface Step {
     fields: FormField[];
 }
 
-export default function OnboardingPage({ onComplete }: OnboardingPageProps = {}) {
+export default function OnboardingPage() {
     const steps: Step[] = useMemo(
         () =>
             [
@@ -158,7 +155,7 @@ export default function OnboardingPage({ onComplete }: OnboardingPageProps = {})
                     subtitle: "Helps us personalize week-by-week guidance",
                     fields: [
                         { name: "name", label: "Your name", type: "text", placeholder: "e.g., Ananya" },
-                        { name: "weeks", label: "How many weeks pregnant?", type: "number", placeholder: "e.g., 18" },
+                        { name: "days", label: "How many days pregnant?", type: "number", placeholder: "e.g., 18" },
                         { name: "firstPregnancy", label: "Is this your first pregnancy?", type: "radio", options: ["Yes", "No"] },
                         { name: "pastComplications", label: "Any previous complications? (optional)", type: "textarea", placeholder: "e.g., preeclampsia in 2022" },
                     ],
@@ -229,6 +226,7 @@ export default function OnboardingPage({ onComplete }: OnboardingPageProps = {})
         []
     );
 
+    const router = useRouter();
     const [stepIndex, setStepIndex] = useState(0);
     const [form, setForm] = useState<FormState>({ conditions: [], stressors: [] });
     const [saving, setSaving] = useState(false);
@@ -246,11 +244,11 @@ export default function OnboardingPage({ onComplete }: OnboardingPageProps = {})
     const canContinue = useMemo(() => {
         // light required fields for early steps
         if (step.key === "profile") {
-            return Boolean(form.name && form.weeks);
+            return Boolean(form.name && form.days);
         }
         if (step.key === "review") return true;
         return true; // keep it friendly; add stricter validation later
-    }, [step.key, form.name, form.weeks]);
+    }, [step.key, form.name, form.days]);
 
     const handleSubmit = async () => {
         setSaving(true);
@@ -269,9 +267,9 @@ export default function OnboardingPage({ onComplete }: OnboardingPageProps = {})
 
             const userName = form.name || 'there';
             alert(`Profile saved! Welcome to your personalized pregnancy journey, ${userName}! ✨`);
-            if (onComplete) {
-                onComplete();
-            }
+            const data = await response.json();
+            document.cookie = `userId=${data.userId}; path=/; max-age=${60 * 60 * 24 * 7}`; // 7 days
+            router.push('/dashboard');
         } catch (error) {
             console.error('Error:', error);
             alert('Failed to save profile. Please try again.');
@@ -522,7 +520,7 @@ function Review({ form }: { form: FormState }) {
 
             <div className="grid gap-3">
                 <Row label="Name" value={form.name} />
-                <Row label="Weeks pregnant" value={form.weeks} />
+                <Row label="Days pregnant" value={form.days} />
                 <Row label="First pregnancy" value={form.firstPregnancy} />
                 <Row label="Past complications" value={form.pastComplications} />
                 <Row label="Conditions" value={form.conditions?.join?.(", ") || form.conditions} />

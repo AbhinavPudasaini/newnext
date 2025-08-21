@@ -7,6 +7,67 @@ import Image from 'next/image';
 const Story = () => {
     const [activeTab, setActiveTab] = useState('first');
 
+
+//      const handleSendMessage = async () => {
+//         if (inputText.trim()) {
+//             const newMessage = {
+//                 id: messages.length + 1,
+//                 text: inputText,
+//                 isAi: false,
+//                 timestamp: new Date()
+//             };
+//             setMessages([...messages, newMessage]);
+//             setInputText('');
+
+//             try {
+//     const context = `You are a Doctor speciality in Gyno and also a mother. Your task is to answer the query of pregnant lady. 
+//     So talk in a very mother way. Use emojis and friendly tone while talking. Your answer should be short and sweet always. 
+//     The current pregnancy day is : ${userProfile.days}.
+//     If asked about diet plan, or what to eat, you will answer based on the diet preferences that is :
+    
+//     Diet type : ${userProfile.dietPreferences},
+//     Diet Allergy : ${userProfile.dietAllergy},
+//     Total meat taken in a day : ${userProfile.meals}
+//     You can also give diet suggestions based on the location : ${userProfile.location}
+
+//     If User ask about the medicine or any kind of emergency suggestions, you should tell on the basis of following:
+//     complications : ${userProfile.complications},
+//     medical condition : ${userProfile.conditions}
+//     Currenrt medicines : ${userProfile.medicines}
+
+//     `;
+//     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+//       method: "POST",
+//       headers: {
+//         "Content-Type": "application/json",
+//         "Authorization": `Bearer ${process.env.NEXT_PUBLIC_GROQ_API_KEY}`, 
+//       },
+//       body: JSON.stringify({
+//   model: "openai/gpt-oss-120b",
+//   messages: [
+//     {
+//       role: "system",
+//       content: context
+//     },
+//     { role: "user", content: inputText }
+//   ]
+// })})
+
+//     const data = await res.json();
+//     const aiMessage = {
+//         id: messages.length + 2, // +2 because user message is +1
+//         text: data.choices[0].message.content,
+//         isAi: true,
+//         timestamp: new Date()
+//     };
+
+//                setMessages(prev => [...prev, aiMessage]);
+//   } catch (err) {
+//     console.error(err);
+//   }
+//         }
+//     };
+
     const stories = {
         first: [
             {

@@ -1,6 +1,8 @@
 "use client"
 
 import React, { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
     Home,
     Bot,
@@ -10,16 +12,13 @@ import {
     X,
     Baby,
     Heart,
-    ChevronRight
+    ChevronRight,
+    LogOut
 } from 'lucide-react';
 
-interface SidebarProps {
-    currentPage: string;
-    onPageChange: (page: string) => void;
-}
-
-const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange }) => {
+const Sidebar: React.FC = () => {
     const [isExpanded, setIsExpanded] = useState(false);
+    const pathname = usePathname();
 
     const navigationItems = [
         {
@@ -29,7 +28,8 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange }) => {
             emoji: '🏠',
             color: 'text-pink-600',
             bgColor: 'bg-pink-50',
-            hoverColor: 'hover:bg-pink-100'
+            hoverColor: 'hover:bg-pink-100',
+            href: '/dashboard'
         },
         {
             id: 'ai-assistant',
@@ -38,7 +38,8 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange }) => {
             emoji: '🤖',
             color: 'text-purple-600',
             bgColor: 'bg-purple-50',
-            hoverColor: 'hover:bg-purple-100'
+            hoverColor: 'hover:bg-purple-100',
+            href: '/ai-assistant'
         },
         {
             id: 'nutrition',
@@ -47,7 +48,8 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange }) => {
             emoji: '🍎',
             color: 'text-green-600',
             bgColor: 'bg-green-50',
-            hoverColor: 'hover:bg-green-100'
+            hoverColor: 'hover:bg-green-100',
+            href: '/nutrition'
         },
         {
             id: 'story',
@@ -56,7 +58,18 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange }) => {
             emoji: '📖',
             color: 'text-blue-600',
             bgColor: 'bg-blue-50',
-            hoverColor: 'hover:bg-blue-100'
+            hoverColor: 'hover:bg-blue-100',
+            href: '/story'
+        },
+        {
+            id: 'logout',
+            label: 'Logout',
+            icon: <LogOut className="w-6 h-6" />,
+            emoji: '👋',
+            color: 'text-gray-600',
+            bgColor: 'bg-gray-50',
+            hoverColor: 'hover:bg-gray-100',
+            href: '/api/logout'
         }
     ];
 
@@ -111,10 +124,10 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange }) => {
                 {/* Navigation Items */}
                 <div className="p-3 space-y-2">
                     {navigationItems.map((item) => (
-                        <button
+                        <Link
                             key={item.id}
-                            onClick={() => onPageChange(item.id)}
-                            className={`w-full flex items-center p-3 rounded-2xl transition-all duration-300 group relative ${currentPage === item.id
+                            href={item.href}
+                            className={`w-full flex items-center p-3 rounded-2xl transition-all duration-300 group relative ${pathname === item.href
                                 ? `${item.bgColor} ${item.color} shadow-sm`
                                 : `hover:bg-pink-50 text-gray-600 ${item.hoverColor}`
                                 }`}
@@ -132,7 +145,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange }) => {
                                     <div className="flex-1 text-left ml-2">
                                         <span className="font-medium">{item.label}</span>
                                     </div>
-                                    {currentPage === item.id && (
+                                    {pathname === item.href && (
                                         <ChevronRight className="w-4 h-4 text-pink-400" />
                                     )}
                                 </>
@@ -142,7 +155,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange }) => {
                                     <div className="text-2xl">{item.emoji}</div>
                                 </div>
                             )}
-                        </button>
+                        </Link>
                     ))}
                 </div>
 

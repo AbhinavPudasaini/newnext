@@ -1,6 +1,7 @@
 import mongoose, { Schema, models } from 'mongoose';
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/mother';
+const MONGODB_URI = process.env.MONGODB_URI;
+// || 'mongodb://localhost:27017/mother'
 
 // Create a global variable to hold the cached connection promise.
 let cached = global.mongoose;
